@@ -339,9 +339,12 @@ function getPriceOfInterval({
 }) {
   const lastPriceTime = instrument.prices.at(-1)?.time ?? -Infinity;
 
+  // From the interval of the last intraday price on: the live price, which is
+  // the official close after the closing auction once the market has closed
   if (
     instrument.livePrice !== undefined &&
-    ((now >= time && now < time + intervalInMs) || time >= lastPriceTime)
+    ((now >= time && now < time + intervalInMs) ||
+      time + intervalInMs > lastPriceTime)
   ) {
     return instrument.livePrice;
   }
