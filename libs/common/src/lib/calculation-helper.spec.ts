@@ -47,6 +47,28 @@ describe('CalculationHelper', () => {
         new Date(2019, 9, 10)
       ]);
     });
+
+    it('Get interval of the latest trading day on weekends', () => {
+      // Saturday, Sunday and Monday
+      for (const [now, expected] of [
+        [new Date(2026, 11, 5, 10, 0), new Date(2026, 11, 3)],
+        [new Date(2026, 11, 6, 23, 59), new Date(2026, 11, 3)],
+        [new Date(2026, 11, 7, 0, 1), new Date(2026, 11, 6)]
+      ]) {
+        jest.useFakeTimers().setSystemTime(now);
+
+        expect(getIntervalFromDateRange({ dateRange: '1d' }).startDate).toEqual(
+          expected
+        );
+      }
+
+      // The other date ranges are unchanged
+      jest.useFakeTimers().setSystemTime(new Date(2026, 11, 5, 10, 0));
+
+      expect(getIntervalFromDateRange({ dateRange: 'wtd' }).startDate).toEqual(
+        new Date(2026, 10, 29)
+      );
+    });
   });
 
   describe('annualized performance percentage', () => {

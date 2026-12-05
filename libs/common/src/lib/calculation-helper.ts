@@ -2,7 +2,9 @@ import { Big } from 'big.js';
 import {
   endOfDay,
   endOfYear,
+  isWeekend,
   max,
+  previousFriday,
   startOfDay,
   startOfMonth,
   startOfWeek,
@@ -47,9 +49,14 @@ export function getIntervalFromDateRange(params: {
   let startDate = params.startDate ?? new Date(0);
 
   switch (dateRange) {
-    case '1d':
-      startDate = max([startDate, subDays(startOfDay(new Date()), 1)]);
+    case '1d': {
+      // On weekends, the latest trading day is the preceding Friday
+      const today = startOfDay(new Date());
+      const latestTradingDay = isWeekend(today) ? previousFriday(today) : today;
+
+      startDate = max([startDate, subDays(latestTradingDay, 1)]);
       break;
+    }
     case 'mtd':
       startDate = max([startDate, subDays(startOfMonth(new Date()), 1)]);
       break;

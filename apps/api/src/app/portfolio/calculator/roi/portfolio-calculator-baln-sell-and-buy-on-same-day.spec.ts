@@ -211,16 +211,18 @@ describe('PortfolioCalculator (ROI)', () => {
       );
 
       /**
-       * 1d: 2 * (148.9 CHF - 143.9 CHF) = 10 CHF / 287.8 CHF ≈ 3.47 %
+       * 1d: on a Saturday, since the close before Friday (no price on Thursday,
+       * so the price of 2021-12-12): 2 * (148.9 CHF - 142.0 CHF) = 13.8 CHF /
+       * 284 CHF ≈ 4.86 %
        * max: the same invested capital as the chart above
        */
       expect(performanceByDateRange).toMatchObject({
         '1d': {
           date: '2021-12-18',
-          netPerformance: 10,
-          netPerformanceInPercentage: 0.03474635163307853,
-          netPerformanceInPercentageWithCurrencyEffect: 0.03474635163307853,
-          netPerformanceWithCurrencyEffect: 10,
+          netPerformance: 13.8,
+          netPerformanceInPercentage: 0.04859154929577465,
+          netPerformanceInPercentageWithCurrencyEffect: 0.04859154929577465,
+          netPerformanceWithCurrencyEffect: 13.8,
           valueWithCurrencyEffect: 297.8
         },
         max: {

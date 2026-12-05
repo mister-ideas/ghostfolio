@@ -1,3 +1,5 @@
+import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
+
 import {
   getBaselinePrice,
   getInstrumentIntradayItems,
@@ -346,5 +348,80 @@ describe('intraday helper with several trading days', () => {
 
     expect(items[1].value).toBeNull();
     expect(items[2].value).not.toBeNull();
+  });
+});
+
+describe('intraday helper on a weekend', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('shows the latest trading day from the close before it', () => {
+    // Thursday, 3 December 2026 and Friday, 4 December 2026
+    const instrument: IntradayInstrument = {
+      prices: [
+        { price: 100, time: time('2026-12-03T16:29:00Z') },
+        { price: 101, time: time('2026-12-04T08:00:00Z') },
+        { price: 103, time: time('2026-12-04T16:29:00Z') }
+      ],
+      tradingPeriods: [
+        {
+          end: time('2026-12-03T16:30:00Z'),
+          start: time('2026-12-03T08:00:00Z'),
+          type: 'regular'
+        },
+        {
+          end: time('2026-12-04T16:30:00Z'),
+          start: time('2026-12-04T08:00:00Z'),
+          type: 'regular'
+        }
+      ]
+    };
+
+    // Saturday, 5 December 2026
+    const now = new Date(2026, 11, 5, 10, 0);
+    jest.useFakeTimers().setSystemTime(now);
+
+    // The performance of the date range starts from the close of Thursday
+    expect(getIntervalFromDateRange({ dateRange: '1d' }).startDate).toEqual(
+      new Date(2026, 11, 3)
+    );
+
+    const sessions = getIntradaySessions({
+      dateRange: '1d',
+      instruments: [instrument],
+      now: now.getTime()
+    });
+
+    // The chart spans the session of Friday
+    expect(sessions).toEqual([
+      { end: time('2026-12-04T16:30:00Z'), start: time('2026-12-04T08:00:00Z') }
+    ]);
+
+    const grid = getIntradayGrid({ intervalInMs: 60 * MINUTE, sessions });
+
+    const items = getPortfolioIntradayItems({
+      grid,
+      cashFlows: [],
+      holdings: [
+        {
+          ...instrument,
+          baselinePrice: 100,
+          exchangeRate: { now: 1, start: 1 },
+          livePrice: 104,
+          quantity: 1,
+          quantityChanges: []
+        }
+      ],
+      intervalInMs: 60 * MINUTE,
+      now: now.getTime(),
+      start: sessions[0].start
+    });
+
+    // Starts from the close of Thursday and ends at the change of Friday: the
+    // last interval holds the last intraday price, so it takes the live price
+    // (the official close after the closing auction)
+    expect(items[0].value).toBeCloseTo(0.01);
+    expect(items.at(-1).value).toBeCloseTo(0.04);
   });
 });
