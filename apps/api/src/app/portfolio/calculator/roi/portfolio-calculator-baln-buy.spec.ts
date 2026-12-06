@@ -144,7 +144,7 @@ describe('PortfolioCalculator (ROI)', () => {
               max: new Big('0.08437042459736456808')
             },
             netPerformanceWithCurrencyEffectMap: {
-              '1d': new Big('10.00'), // 2 * (148.9 - 143.9) -> no fees in this time period
+              '1d': new Big('13.80'), // On a Saturday, since the close before Friday: 2 * (148.9 - 142.0) -> no fees in this time period
               '1y': new Big('23.05'), // 2 * (148.9 - 136.6) - 1.55
               '5y': new Big('23.05'), // 2 * (148.9 - 136.6) - 1.55
               max: new Big('23.05'), // 2 * (148.9 - 136.6) - 1.55

@@ -1207,7 +1207,9 @@ describe('PortfolioService', () => {
       const historicalData = [
         { date: '2023-03-01' },
         {
-          date: '2025-06-12',
+          // Before Thursday, 2025-06-12, the start of the date range 1d on
+          // Sunday, 2025-06-15
+          date: '2025-06-11',
           dividendInBaseCurrency: 50,
           netPerformance: 600,
           netPerformanceInPercentage: 0.6,
